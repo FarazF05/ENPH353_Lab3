@@ -1,0 +1,36 @@
+<launch>
+  <!-- Include Gazebo’s empty_world and point it to your lab world/resources -->
+  <include file="$(find gazebo_ros)/launch/empty_world.launch">
+    <!-- Add the lab package paths so Gazebo can find models and world -->
+    <env name="GAZEBO_RESOURCE_PATH" value="$(find enph353_ros_lab)"/>
+    <env name="GAZEBO_MODEL_PATH" value="$(find enph353_ros_lab)/models"/>
+
+    <!-- Tell Gazebo which world file to load -->
+    <arg name="world_name" value="$(find enph353_ros_lab)/worlds/353_ros_lab.world"/>
+
+    <!-- Show the GUI (set false for headless) -->
+    <arg name="gui" value="true"/>
+  </include>
+
+	<!-- Spawn the robot -->
+  <include file="$(find enph353_ros_lab)/launch/robot.launch">
+    <arg name="init_pose" value="-x 0.0 -y 0.0 -z 1.0 -R 0.0 -P 0.0 -Y 0.0"/>
+  </include>
+
+     <!-- Circle publisher node (publishes /cmd_vel to drive in a circle)
+<node pkg="enph353_ros_lab" type="circle.py" name="circle_driver" output="screen"
+      cwd="node" required="false" /> -->
+
+<!-- Line follower node (subscribes to camera, publishes /cmd_vel) -->
+<node pkg="enph353_ros_lab" type="line_follower.py" name="line_follower" output="screen">
+  <param name="camera_topic" value="/camera/image_raw"/>
+  <param name="cmd_vel_topic" value="/cmd_vel"/>
+  <param name="forward_speed" value="0.50"/>
+  <param name="kp" value="0.052"/>
+  <param name="kd" value="0.000001"/>  
+  <param name="max_ang" value="5.0"/>
+  <param name="n_rows" value="30"/>
+</node> 
+      
+</launch>
+
